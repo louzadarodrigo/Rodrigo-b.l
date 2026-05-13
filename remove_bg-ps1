@@ -1,0 +1,24 @@
+Add-Type -AssemblyName System.Drawing
+$inPath = "c:\Users\Felipe\Desktop\Raizes\assets\logo.png"
+$outPath = "c:\Users\Felipe\Desktop\Raizes\assets\logo_transparent.png"
+
+try {
+    $img = [System.Drawing.Image]::FromFile($inPath)
+    $bmp = New-Object System.Drawing.Bitmap($img)
+    $img.Dispose()
+
+    for ($x=0; $x -lt $bmp.Width; $x++) {
+        for ($y=0; $y -lt $bmp.Height; $y++) {
+            $c = $bmp.GetPixel($x, $y)
+            if ($c.R -gt 230 -and $c.G -gt 230 -and $c.B -gt 230) {
+                $bmp.SetPixel($x, $y, [System.Drawing.Color]::Transparent)
+            }
+        }
+    }
+    $bmp.Save($outPath, [System.Drawing.Imaging.ImageFormat]::Png)
+    $bmp.Dispose()
+    Move-Item -Force $outPath $inPath
+    Write-Host "Success"
+} catch {
+    Write-Host "Error: $_"
+}
